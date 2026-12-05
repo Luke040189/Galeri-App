@@ -29,7 +29,7 @@ fun ZoomablePhoto(media: GalleryMedia) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .transformable(state = state, canPan = { true })
+            .transformable(state = state)
             .pointerInput(media.id) {
                 detectTapGestures(
                     onDoubleTap = {
