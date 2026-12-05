@@ -22,14 +22,17 @@ import com.luke040189.galeriku.data.GalleryMedia
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ZoomablePhoto(media: GalleryMedia) {
-    var scale by remember { mutableStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
-    var rotation by remember { mutableStateOf(0f) }
+    var scale by remember(media.id) { mutableStateOf(1f) }
+    var offset by remember(media.id) { mutableStateOf(Offset.Zero) }
 
-    val state = rememberTransformableState { zoomChange, offsetChange, rotationChange ->
-        scale = (scale * zoomChange).coerceIn(0.35f, 5f)
-        offset += offsetChange
-        rotation += rotationChange
+    val state = rememberTransformableState { zoomChange, offsetChange, _ ->
+        val newScale = (scale * zoomChange).coerceIn(1f, 5f)
+        scale = newScale
+        if (newScale > 1f) {
+            offset += offsetChange
+        } else {
+            offset = Offset.Zero
+        }
     }
 
     Box(
@@ -42,9 +45,12 @@ fun ZoomablePhoto(media: GalleryMedia) {
             .pointerInput(media.id) {
                 detectTapGestures(
                     onDoubleTap = {
-                        scale = if (scale > 1f) 1f else 2.5f
-                        offset = Offset.Zero
-                        rotation = 0f
+                        if (scale > 1f) {
+                            scale = 1f
+                            offset = Offset.Zero
+                        } else {
+                            scale = 2.5f
+                        }
                     }
                 )
             },
@@ -64,7 +70,6 @@ fun ZoomablePhoto(media: GalleryMedia) {
                     scaleY = scale,
                     translationX = offset.x,
                     translationY = offset.y,
-                    rotationZ = rotation,
                     transformOrigin = TransformOrigin.Center
                 )
         )
