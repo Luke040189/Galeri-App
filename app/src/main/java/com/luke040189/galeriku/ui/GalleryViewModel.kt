@@ -26,7 +26,8 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
                 MediaStore.Images.Media.DISPLAY_NAME,
                 MediaStore.Images.Media.DATE_ADDED,
                 MediaStore.Images.Media.SIZE,
-                MediaStore.Images.Media.MIME_TYPE
+                MediaStore.Images.Media.MIME_TYPE,
+                MediaStore.Images.Media.BUCKET_DISPLAY_NAME
             )
             val cursor = getApplication<Application>().contentResolver.query(
                 uri, proj, null, null,
@@ -38,8 +39,11 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
                 val dateCol = it.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
                 val sizeCol = it.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
                 val mimeCol = it.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
+                val bucketCol = it.getColumnIndex(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
+
                 while (it.moveToNext()) {
                     val id = it.getLong(idCol)
+                    val bucket = if (bucketCol != -1) it.getString(bucketCol) else null
                     list.add(
                         GalleryMedia(
                             id = id,
@@ -47,7 +51,8 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
                             name = it.getString(nameCol) ?: "Unknown",
                             date = it.getLong(dateCol),
                             size = it.getLong(sizeCol),
-                            mimeType = it.getString(mimeCol) ?: "image/*"
+                            mimeType = it.getString(mimeCol) ?: "image/*",
+                            bucketName = bucket ?: "Penyimpanan Internal"
                         )
                     )
                 }
