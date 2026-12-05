@@ -9,5 +9,5 @@ data class GalleryMedia(
     val date: Long,
     val size: Long,
     val mimeType: String,
-    val isVideo: Boolean = false
+    val bucketName: String = "Lainnya"
 )
