@@ -43,7 +43,6 @@ class MainActivity : ComponentActivity() {
                     Manifest.permission.READ_EXTERNAL_STORAGE
                 }
 
-                // State reaktif agar UI langsung update begitu user klik "Izinkan"
                 var hasPerm by remember {
                     mutableStateOf(
                         ContextCompat.checkSelfPermission(ctx, perm) == PackageManager.PERMISSION_GRANTED
@@ -55,13 +54,14 @@ class MainActivity : ComponentActivity() {
                 ) { isGranted ->
                     hasPerm = isGranted
                     if (isGranted) {
-                        // TODO: Panggil fungsi load foto di ViewModel kamu di sini jika ada (misal: vm.loadMedia())
+                        vm.load()
                     }
                 }
 
-                // Otomatis minta izin saat aplikasi pertama dibuka jika belum diizinkan
-                LaunchedEffect(Unit) {
-                    if (!hasPerm) {
+                LaunchedEffect(hasPerm) {
+                    if (hasPerm) {
+                        vm.load()
+                    } else {
                         permissionLauncher.launch(perm)
                     }
                 }
@@ -98,7 +98,10 @@ class MainActivity : ComponentActivity() {
                                 columns = GridCells.Fixed(3),
                                 contentPadding = PaddingValues(2.dp)
                             ) {
-                                items(media) { item ->
+                                items(
+                                    items = media,
+                                    key = { it.id }
+                                ) { item ->
                                     AsyncImage(
                                         model = item.uri,
                                         contentDescription = item.name,
