@@ -6,6 +6,7 @@ import android.provider.MediaStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.luke040189.galeriku.data.GalleryMedia
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -17,7 +18,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     init { load() }
 
     fun load() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val list = mutableListOf<GalleryMedia>()
             val uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
             val proj = arrayOf(
